@@ -8,11 +8,12 @@ data "aws_caller_identity" "current" {}
 # https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket
 resource "aws_s3_bucket" "state" {
   bucket = "devops-iac-aws-lab-tfstate-${data.aws_caller_identity.current.account_id}"
+  #force_destroy = true #uncomment to destroy the bucket even if it has objects in it. This is dangerous. Do terraform apply then destroy
 
   # Every session ends with terraform destroy: this stops it from deleting all states
   # https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = true # pass to false to allow destroy, but this is dangerous. Do terraform apply then destroy
   }
 }
 
@@ -21,6 +22,7 @@ resource "aws_s3_bucket" "state" {
 # https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning
 resource "aws_s3_bucket_versioning" "state" {
   bucket = aws_s3_bucket.state.id
+  
   versioning_configuration {
     status = "Enabled"
   }
